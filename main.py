@@ -7,6 +7,7 @@ from functions import tod_tom_frcst, tod_frcst, yest_frcst
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from aiogram.enums import ParseMode
 from aiogram.client.default import DefaultBotProperties
+from datetime import datetime
 
 bot = Bot(token=api_token, default=DefaultBotProperties(parse_mode=ParseMode.HTML))  # классические пункты для работы с aiogram
 dp = Dispatcher()
@@ -119,7 +120,7 @@ async def new_text(message: types.Message):
 
 async def main():
     scheduler = AsyncIOScheduler()
-    scheduler.add_job(morning, 'cron', hour=9, minute=54)
+    scheduler.add_job(morning, 'cron', hour=7, minute=00, start_date=datetime.now())
     scheduler.start()
     await dp.start_polling(bot)
 
