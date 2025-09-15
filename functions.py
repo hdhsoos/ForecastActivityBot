@@ -2,7 +2,9 @@ from xmlrpc.client import Fault
 
 import requests
 
-SL = {'4': '🕛 00:00', '5': '🕒 03:00', '6': '🕕 06:00', '7': '🕘 09:00', '8': '🕛 12:00', '9': '🕒 15:00', '10': '🕕 18:00', '11': '🕘 21:00'}
+SL = {'4': '🕛 00:00', '5': '🕒 03:00', '6': '🕕 06:00', '7': '🕘 09:00', '8': '🕛 12:00', '9': '🕒 15:00', '10': '🕕 18:00',
+      '11': '🕘 21:00'}
+
 
 def check_level(value, prim=False, yest=False):
     # значение - укороченное ли - вчерашний ли день
@@ -39,6 +41,7 @@ def check_level(value, prim=False, yest=False):
             return '😌'
         return '😌 Всё должно быть спокойно'
 
+
 def yest_frcst():
     url = 'https://xras.ru/txt/kp_RAL5.txt'
     try:
@@ -52,8 +55,8 @@ def yest_frcst():
     tomorrow_date = tomorrow[0].split('-')[::-1]
     today_max = today[4]
     tomorrow_max = tomorrow[4]
-    tod_ind = str(today.index(today_max, 5, 13)-1)
-    tom_ind = str(tomorrow.index(tomorrow_max, 5, 13)-1)
+    tod_ind = str(today.index(today_max, 5, 13) - 1)
+    tom_ind = str(tomorrow.index(tomorrow_max, 5, 13) - 1)
     result = f"""<b>{'.'.join(today_date)}:</b>
 Максимальное значение: {today_max} {SL[tod_ind]}
 {check_level(float(today_max), False, True)}
@@ -63,33 +66,57 @@ def yest_frcst():
 {check_level(float(tomorrow_max), False, True)}"""
     return result
 
+
 def tod_frcst():
     url = 'https://xras.ru/txt/kpf_RBM3.txt'
+    sec_url = 'https://xras.ru/txt/kp_RAL5.txt'
     try:
         response = requests.get(url)
     except:
         return 'Произошла ошибка на нашей стороне. Извините!'
+    try:
+        sec_response = requests.get(sec_url)
+    except:
+        return 'Произошла ошибка на нашей стороне. Извините!'
     A = response.text.split('\n')
+    B = sec_response.text.split('\n')
     today = A[-2].split('| ')
     today_date = today[0].split('-')[::-1]
     today_max = today[3]
     tod_ind = str(today.index(today_max, 4, 12))
-    # print(tod_ind, tom_ind)
+
+    sec_today = B[-4].split('| ')
+    sec_today_max = sec_today[4]
+    sec_tod_ind = str(sec_today.index(sec_today_max, 5, 13) - 1)
+    if sec_today_max > today_max:
+        today_max = sec_today_max
+        tod_ind = sec_tod_ind
     result = f"""<b>Прогноз на сегодня ({'.'.join(today_date)}):</b>
 Максимальное значение: {today_max} - {SL[tod_ind]}
 {check_level(float(today_max))}\n\n"""
     for i in range(4, 12):
+        if sec_today[i + 1] != 'null':
+            if float(sec_today[i + 1]) < 0:
+                today[i] = str(float(sec_today[i + 1]) * -1)
+            else:
+                today[i] = sec_today[i + 1]
         result += f'{SL[str(i)]} - {float(today[i])} - {check_level(float(today[i]), True)}\n'
     return result
 
+
 def tod_tom_frcst():
     url = 'https://xras.ru/txt/kpf_RBM3.txt'
+    sec_url = 'https://xras.ru/txt/kp_RAL5.txt'
     try:
         response = requests.get(url)
     except:
         return 'Произошла ошибка на нашей стороне. Извините!'
+    try:
+        sec_response = requests.get(sec_url)
+    except:
+        return 'Произошла ошибка на нашей стороне. Извините!'
     A = response.text.split('\n')
-    #print(A)
+    B = sec_response.text.split('\n')
     today = A[-2].split('| ')
     tomorrow = A[-3].split('| ')
     today_date = today[0].split('-')[::-1]
@@ -98,7 +125,12 @@ def tod_tom_frcst():
     tomorrow_max = tomorrow[3]
     tod_ind = str(today.index(today_max, 4, 12))
     tom_ind = str(today.index(today_max, 4, 12))
-    #print(tod_ind, tom_ind)
+    sec_today = B[-4].split('| ')
+    sec_today_max = sec_today[4]
+    sec_tod_ind = str(sec_today.index(sec_today_max, 5, 13) - 1)
+    if sec_today_max > today_max:
+        today_max = sec_today_max
+        tod_ind = sec_tod_ind
     result = f"""<b>Прогноз на сегодня ({'.'.join(today_date)}):</b>
 Максимальное значение: {today_max} {SL[tod_ind]}
 {check_level(float(today_max))}

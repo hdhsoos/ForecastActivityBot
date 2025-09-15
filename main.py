@@ -78,18 +78,20 @@ async def today(message: types.Message):
     result = tod_tom_frcst()
     await message.answer(result)
 
-async def morning():
-    result = tod_tom_frcst()
-    for el in USERS:
-        if USERS[el] is True:
-            try:
-                await bot.send_message(el, result)
-            except:
-                USERS[el] = False
-                # по моему опыту ошибка происходит только если чел заблокировал бота так что можно его сразу отписать чтобы время не тратить
-
-    with open('users.json', 'w') as fp:
-        json.dump(USERS, fp)
+@dp.message(Command("send_morning"))
+async def morning(message: types.Message):
+    if message.from_user.id == 397472187:
+        result = tod_tom_frcst()
+        for el in USERS:
+            if USERS[el] is True:
+                try:
+                    await bot.send_message(el, result)
+                except:
+                    USERS[el] = False
+                    # по моему опыту ошибка происходит только если чел заблокировал бота так что можно его сразу отписать чтобы время не тратить
+        await message.answer('Готово')
+        with open('users.json', 'w') as fp:
+            json.dump(USERS, fp)
 
 @dp.callback_query()
 async def callbacks_num(callback: types.CallbackQuery):
@@ -119,9 +121,9 @@ async def new_text(message: types.Message):
 
 
 async def main():
-    scheduler = AsyncIOScheduler()
-    scheduler.add_job(morning, 'cron', hour=7, minute=00, start_date=datetime.now())
-    scheduler.start()
+    #scheduler = AsyncIOScheduler()
+    #scheduler.add_job(morning, 'cron', hour=9, minute=40, start_date=datetime.now())
+    #scheduler.start()
     await dp.start_polling(bot)
 
 
