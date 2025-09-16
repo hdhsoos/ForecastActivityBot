@@ -70,6 +70,7 @@ def yest_frcst():
 def tod_frcst():
     url = 'https://xras.ru/txt/kpf_RBM3.txt'
     sec_url = 'https://xras.ru/txt/kp_RAL5.txt'
+    flag = True
     try:
         response = requests.get(url)
     except:
@@ -77,18 +78,22 @@ def tod_frcst():
     try:
         sec_response = requests.get(sec_url)
     except:
-        return 'Произошла ошибка на нашей стороне. Извините!'
+        flag = False
     A = response.text.split('\n')
-    B = sec_response.text.split('\n')
     today = A[-2].split('| ')
     today_date = today[0].split('-')[::-1]
     today_max = today[3]
     tod_ind = str(today.index(today_max, 4, 12))
-
-    sec_today = B[-4].split('| ')
-    sec_today_max = sec_today[4]
-    sec_tod_ind = str(sec_today.index(sec_today_max, 5, 13) - 1)
-    if sec_today_max > today_max:
+    sec_today_max = -1
+    if flag:
+        B = sec_response.text.split('\n')
+        sec_today = B[-4].split('| ')
+        sec_today_max = sec_today[4]
+        try:
+            sec_tod_ind = str(sec_today.index(sec_today_max, 5, 13) - 1)
+        except:
+            sec_today_max = -1
+    if float(sec_today_max) > float(today_max):
         today_max = sec_today_max
         tod_ind = sec_tod_ind
     result = f"""<b>Прогноз на сегодня ({'.'.join(today_date)}):</b>
@@ -107,6 +112,7 @@ def tod_frcst():
 def tod_tom_frcst():
     url = 'https://xras.ru/txt/kpf_RBM3.txt'
     sec_url = 'https://xras.ru/txt/kp_RAL5.txt'
+    flag = True
     try:
         response = requests.get(url)
     except:
@@ -114,9 +120,8 @@ def tod_tom_frcst():
     try:
         sec_response = requests.get(sec_url)
     except:
-        return 'Произошла ошибка на нашей стороне. Извините!'
+        flag = False
     A = response.text.split('\n')
-    B = sec_response.text.split('\n')
     today = A[-2].split('| ')
     tomorrow = A[-3].split('| ')
     today_date = today[0].split('-')[::-1]
@@ -125,10 +130,16 @@ def tod_tom_frcst():
     tomorrow_max = tomorrow[3]
     tod_ind = str(today.index(today_max, 4, 12))
     tom_ind = str(today.index(today_max, 4, 12))
-    sec_today = B[-4].split('| ')
-    sec_today_max = sec_today[4]
-    sec_tod_ind = str(sec_today.index(sec_today_max, 5, 13) - 1)
-    if sec_today_max > today_max:
+    sec_today_max = -1
+    if flag:
+        B = sec_response.text.split('\n')
+        sec_today = B[-4].split('| ')
+        sec_today_max = sec_today[4]
+        try:
+            sec_tod_ind = str(sec_today.index(sec_today_max, 5, 13) - 1)
+        except:
+            sec_today_max = -1
+    if float(sec_today_max) > float(today_max):
         today_max = sec_today_max
         tod_ind = sec_tod_ind
     result = f"""<b>Прогноз на сегодня ({'.'.join(today_date)}):</b>
